@@ -1,0 +1,7 @@
+project_id = "hooklab"
+
+[functions.ai]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
