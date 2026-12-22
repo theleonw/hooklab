@@ -28,7 +28,9 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { lineHeight: 16 }, // Keeps the tails of letters like g and j visible.
+        // Together these leave room for the tails of letters like g and j.
+        tabBarIconStyle: { height: 24 },
+        tabBarLabelStyle: { lineHeight: 15 },
       }}>
       {TABS.map(({ name, label, icon }) => (
         <Tabs.Screen
@@ -36,8 +38,8 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: t(label),
-            tabBarIcon: ({ focused, size }) => (
-              <Ionicons name={icon} color={focused ? colors.accent : colors.muted} size={size} />
+            tabBarIcon: ({ focused }) => (
+              <Ionicons name={icon} color={focused ? colors.accent : colors.muted} size={22} />
             ),
           }}
         />
