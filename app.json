@@ -1,11 +1,12 @@
 {
   "expo": {
-    "name": "hooklab",
+    "name": "HookLab",
     "slug": "hooklab",
-    "version": "1.0.0",
+    "scheme": "hooklab",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -19,7 +20,9 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": ["expo-router", "expo-localization", "expo-font"]
   }
 }
