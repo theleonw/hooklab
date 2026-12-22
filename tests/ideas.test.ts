@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { collectTags, parseTags } from '../src/backend/ideas.ts';
+import { collectTags, neighborStatuses, parseTags } from '../src/backend/ideas.ts';
 
 test('parseTags cleans, lowercases and removes repeats', () => {
   assert.deepEqual(parseTags('Estudio, #rutina, estudio, , inglés '), ['estudio', 'rutina', 'inglés']);
@@ -11,4 +11,10 @@ test('parseTags cleans, lowercases and removes repeats', () => {
 
 test('collectTags joins the tags of all ideas', () => {
   assert.deepEqual(collectTags([{ tags: ['b', 'a'] }, { tags: ['a'] }]), ['a', 'b']);
+});
+
+test('neighborStatuses stops at both ends of the board', () => {
+  assert.deepEqual(neighborStatuses('idea'), { previous: undefined, next: 'script' });
+  assert.deepEqual(neighborStatuses('recorded'), { previous: 'script', next: 'edited' });
+  assert.deepEqual(neighborStatuses('published'), { previous: 'edited', next: undefined });
 });

@@ -15,6 +15,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
 \ir ../supabase/migrations/20261222000000_phase_1.sql
+\ir ../supabase/migrations/20261222160000_phase_2.sql
 
 insert into auth.users values
   ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
@@ -23,6 +24,17 @@ insert into auth.users values
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 insert into public.ideas (title, tags) values ('Idea de Ana', '{estudio}');
+do $$
+begin
+  assert (select status from public.ideas) = 'idea', 'a new idea must start in the first column';
+  update public.ideas set status = 'recorded';
+  assert (select status from public.ideas) = 'recorded', 'Ana cannot move her idea';
+  begin
+    update public.ideas set status = 'viral';
+    assert false, 'an unknown status was accepted';
+  exception when check_violation then null;
+  end;
+end $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 do $$
 declare touched integer;

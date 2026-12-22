@@ -13,9 +13,9 @@ type Tab = {
 
 const TABS: Tab[] = [
   { name: 'index', label: 'tab.ideas', icon: 'bulb-outline' },
+  { name: 'board', label: 'tab.board', icon: 'albums-outline' },
   { name: 'hooks', label: 'tab.hooks', icon: 'magnet-outline' },
-  { name: 'titles', label: 'tab.titles', icon: 'text-outline' },
-  { name: 'review', label: 'tab.review', icon: 'document-text-outline' },
+  { name: 'script', label: 'tab.script', icon: 'document-text-outline' },
   { name: 'settings', label: 'tab.settings', icon: 'settings-outline' },
 ];
 

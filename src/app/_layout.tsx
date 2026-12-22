@@ -7,6 +7,7 @@ import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import { I18nProvider, useI18n } from '@/i18n';
 import { IdeasProvider } from '@/state/ideas';
 import { SessionProvider, useSession } from '@/state/session';
+import { UsageProvider } from '@/state/usage';
 import { useColors } from '@/theme';
 
 export default function RootLayout() {
@@ -51,15 +52,17 @@ function Navigation() {
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
       <IdeasProvider key={user?.id ?? 'signed-out'}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={user !== null}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="idea/[id]" options={{ headerShown: true, headerBackTitle: t('back') }} />
-          </Stack.Protected>
-          <Stack.Protected guard={user === null}>
-            <Stack.Screen name="sign-in" />
-          </Stack.Protected>
-        </Stack>
+        <UsageProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={user !== null}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="idea/[id]" options={{ headerShown: true, headerBackTitle: t('back') }} />
+            </Stack.Protected>
+            <Stack.Protected guard={user === null}>
+              <Stack.Screen name="sign-in" />
+            </Stack.Protected>
+          </Stack>
+        </UsageProvider>
       </IdeasProvider>
     </ThemeProvider>
   );

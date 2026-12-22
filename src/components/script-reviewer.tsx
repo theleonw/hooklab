@@ -1,26 +1,27 @@
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import { INPUT_LIMITS } from '@shared/limits.ts';
 import type { ReviewNote } from '@shared/types.ts';
 
-import { AiStatus } from '@/components/ai-status';
-import { Body, Button, Card, Field, Heading, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { useAi } from '@/state/use-ai';
 
-export default function ReviewScreen() {
+import { AiStatus } from './ai-status';
+import { ScriptStats } from './script-stats';
+import { Body, Button, Card, Field, Heading } from './ui';
+
+type Props = { script: string; onChangeScript: (script: string) => void };
+
+export function ScriptReviewer({ script, onChangeScript }: Props) {
   const { t } = useI18n();
-  const [script, setScript] = useState('');
-  const { run, isRunning, response, error, usage } = useAi('review');
+  const { run, isRunning, response, error } = useAi('review');
 
   const length = script.trim().length;
   const { min, max } = INPUT_LIMITS.review;
   const review = response?.result.feature === 'review' ? response.result : null;
 
   return (
-    <Screen>
-      <Heading>{t('review.title')}</Heading>
+    <>
       <Body muted>{t('review.lead')}</Body>
       <Field
         label={t('review.script')}
@@ -28,15 +29,16 @@ export default function ReviewScreen() {
         maxLength={max}
         multiline
         value={script}
-        onChangeText={setScript}
+        onChangeText={onChangeScript}
       />
+      {length > 0 && <ScriptStats script={script} />}
       <Button
         label={isRunning ? t('ai.working') : t('review.run')}
         disabled={length < min}
         busy={isRunning}
         onPress={() => run(script)}
       />
-      <AiStatus usage={usage} error={error} source={response?.source} />
+      <AiStatus error={error} source={response?.source} />
       {review && (
         <>
           <Notes title={t('review.strengths')} notes={review.strengths} empty={t('review.noStrengths')} />
@@ -47,7 +49,7 @@ export default function ReviewScreen() {
           />
         </>
       )}
-    </Screen>
+    </>
   );
 }
 

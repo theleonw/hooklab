@@ -39,6 +39,8 @@ const dark: Colors = {
 
 export const HEADING_FONT = 'BricolageGrotesque_700Bold';
 export const MAX_WIDTH = 680;
+/** Enough for the five columns of the board. */
+export const WIDE_WIDTH = 1230;
 
 export function useColors(): Colors {
   return useColorScheme() === 'dark' ? dark : light;

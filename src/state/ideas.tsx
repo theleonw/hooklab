@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { backend, errorCode, type ErrorCode, type Idea, type IdeaDraft } from '@/backend';
+import type { IdeaStatus } from '@/backend/ideas';
 
 import { useSession } from './session';
 
@@ -10,6 +11,7 @@ type Ideas = IdeasState & {
   reload: () => Promise<void>;
   /** Creates an idea, or updates it when an id is given. */
   save: (draft: IdeaDraft, id?: string) => Promise<void>;
+  move: (idea: Idea, status: IdeaStatus) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
 
@@ -48,12 +50,17 @@ export function IdeasProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const move = useCallback(
+    ({ id, title, notes, tags }: Idea, status: IdeaStatus) => save({ title, notes, tags, status }, id),
+    [save],
+  );
+
   const remove = useCallback(async (id: string) => {
     await backend.deleteIdea(id);
     setState((current) => ({ ...current, ideas: current.ideas.filter((idea) => idea.id !== id) }));
   }, []);
 
-  return <IdeasContext value={{ ...state, reload, save, remove }}>{children}</IdeasContext>;
+  return <IdeasContext value={{ ...state, reload, save, move, remove }}>{children}</IdeasContext>;
 }
 
 export function useIdeas(): Ideas {

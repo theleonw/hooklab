@@ -15,10 +15,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HEADING_FONT, MAX_WIDTH, useColors } from '@/theme';
+import { HEADING_FONT, MAX_WIDTH, useColors, WIDE_WIDTH } from '@/theme';
+
+type ScreenProps = { children: ReactNode; hasHeader?: boolean; wide?: boolean };
 
 /** Page with safe margins, scroll and room for the keyboard. */
-export function Screen({ children, hasHeader = false }: { children: ReactNode; hasHeader?: boolean }) {
+export function Screen({ children, hasHeader = false, wide = false }: ScreenProps) {
   const colors = useColors();
   const headerHeight = useHeaderHeight();
   return (
@@ -29,12 +31,19 @@ export function Screen({ children, hasHeader = false }: { children: ReactNode; h
         behavior="padding"
         keyboardVerticalOffset={hasHeader ? headerHeight : 0}
         style={styles.fill}>
-        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[styles.page, wide && { maxWidth: WIDE_WIDTH }]}
+          keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Buttons or chips side by side. They move to the next line when they do not fit. */
+export function Row({ children }: { children: ReactNode }) {
+  return <View style={styles.row}>{children}</View>;
 }
 
 export function Heading({ children, size = 30 }: { children: ReactNode; size?: number }) {
@@ -199,10 +208,10 @@ export function Confirm({ message, confirmLabel, cancelLabel, busy, onConfirm, o
   return (
     <Card>
       <Body>{message}</Body>
-      <View style={styles.row}>
+      <Row>
         <Button kind="danger" label={confirmLabel} busy={busy} onPress={onConfirm} />
         <Button kind="plain" label={cancelLabel} disabled={busy} onPress={onCancel} />
-      </View>
+      </Row>
     </Card>
   );
 }

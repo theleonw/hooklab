@@ -24,6 +24,10 @@ async function read<T>(key: string, fallback: T): Promise<T> {
 
 const write = (key: string, value: unknown) => AsyncStorage.setItem(key, JSON.stringify(value));
 
+/** Ideas saved during phase 1 have no status, so they start in the first column. */
+const readIdeas = async (key: string): Promise<Idea[]> =>
+  (await read<Idea[]>(key, [])).map((idea) => ({ ...idea, status: idea.status ?? 'idea' }));
+
 /** Today as YYYY-MM-DD in the time zone where the limit resets. */
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: USAGE_TIME_ZONE }).format(new Date());
 
@@ -85,7 +89,7 @@ export function createDemoBackend(): Backend {
     },
 
     async listIdeas() {
-      const ideas = await read<Idea[]>(ideasKey(await requireUser()), []);
+      const ideas = await readIdeas(ideasKey(await requireUser()));
       return ideas.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
 
@@ -93,13 +97,13 @@ export function createDemoBackend(): Backend {
       const key = ideasKey(await requireUser());
       const now = new Date().toISOString();
       const idea: Idea = { ...draft, id: newId(), createdAt: now, updatedAt: now };
-      await write(key, [idea, ...(await read<Idea[]>(key, []))]);
+      await write(key, [idea, ...(await readIdeas(key))]);
       return idea;
     },
 
     async updateIdea(id, draft) {
       const key = ideasKey(await requireUser());
-      const ideas = await read<Idea[]>(key, []);
+      const ideas = await readIdeas(key);
       const current = ideas.find((idea) => idea.id === id);
       if (!current) throw new AppError('server_error');
       const updated: Idea = { ...current, ...draft, updatedAt: new Date().toISOString() };
@@ -109,7 +113,7 @@ export function createDemoBackend(): Backend {
 
     async deleteIdea(id) {
       const key = ideasKey(await requireUser());
-      const ideas = await read<Idea[]>(key, []);
+      const ideas = await readIdeas(key);
       await write(key, ideas.filter((idea) => idea.id !== id));
     },
 
