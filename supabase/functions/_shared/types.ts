@@ -2,13 +2,20 @@
 // This folder must stay free of Expo, React Native and Deno APIs so both sides can use it.
 
 export type Language = 'es' | 'en';
-export type AiFeature = 'hooks' | 'titles' | 'review';
+/** Features that answer with a list of suggestions. */
+export type SuggestionFeature = 'ideas' | 'hooks' | 'titles';
+export type AiFeature = SuggestionFeature | 'score' | 'script' | 'review';
+
+/** Target length of a generated script. */
+export type ScriptSeconds = 30 | 60;
 
 export type AiRequest = {
   feature: AiFeature;
   language: Language;
-  /** The topic for hooks and titles, or the full script for a review. */
+  /** A niche for ideas, a topic for hooks, titles and scripts, one hook to score, or a script to review. */
   input: string;
+  /** Only for scripts. */
+  seconds?: ScriptSeconds;
 };
 
 export type Suggestion = {
@@ -20,8 +27,14 @@ export type Suggestion = {
 
 export type ReviewNote = { title: string; detail: string };
 
+export type HookCriterion = 'clarity' | 'specificity' | 'curiosity' | 'honesty';
+export type HookScore = 1 | 2 | 3;
+export type CriterionScore = { name: HookCriterion; score: HookScore; why: string };
+
 export type AiResult =
-  | { feature: 'hooks' | 'titles'; suggestions: Suggestion[] }
+  | { feature: SuggestionFeature; suggestions: Suggestion[] }
+  | { feature: 'score'; criteria: CriterionScore[]; tip: string }
+  | { feature: 'script'; hook: string; body: string[]; close: string }
   | { feature: 'review'; strengths: ReviewNote[]; improvements: ReviewNote[] };
 
 export type Usage = { used: number; limit: number };

@@ -4,15 +4,17 @@ App para guardar ideas y mejorar videos cortos. Funciona en web y Android con el
 
 *HookLab is an open source app to plan and improve short videos. The code is in English and the guides are in Spanish.*
 
-## Qué hace hoy (fase 1)
+## Qué hace hoy (fases 1 y 2)
 
-- Banco de ideas con etiquetas
-- Generador de ganchos
+- Generador de ideas por nicho y banco de ideas con etiquetas
+- Tablero de estado: idea, guion, grabado, editado y publicado
+- Generador y calificador de ganchos
 - Generador de títulos
-- Revisor de guiones
+- Generador y revisor de guiones
+- Contador de palabras y ritmo de lectura
 - Interfaz en español e inglés, cuenta solo con correo y opción de borrarla
 
-**Los ganchos, títulos y revisiones son respuestas de prueba.** No vienen de una IA y no cuestan nada.
+**Las ideas, ganchos, títulos, notas, guiones y revisiones son respuestas de prueba.** No vienen de una IA y no cuestan nada.
 
 ## Probarla en tu computador
 
@@ -53,7 +55,9 @@ Antes de guardar cambios ejecuta `npm run check`. Revisa el estilo, los tipos y 
 ## Guías
 
 - [Probar y entender la fase 1](docs/fase-1.md)
+- [Probar y entender la fase 2](docs/fase-2.md)
 - [Conectar Supabase y Gemini](docs/supabase.md)
+- [Publicar la web y crear el APK](docs/publicar.md)
 
 ## Reglas del proyecto
 

@@ -1,36 +1,20 @@
-import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { Suggestion } from '@shared/types.ts';
 
-import { errorCode, type ErrorCode } from '@/backend';
-import { useI18n } from '@/i18n';
-import { useIdeas } from '@/state/ideas';
 import { useColors } from '@/theme';
 
-import { Body, Button, Card, ErrorText } from './ui';
+import { SaveButton } from './save-button';
+import { Body, Button, Card, Row } from './ui';
 
-type Props = { suggestion: Suggestion; tag: string };
+type Props = {
+  suggestion: Suggestion;
+  tags: string[];
+  action?: { label: string; onPress: (text: string) => void };
+};
 
-export function SuggestionCard({ suggestion, tag }: Props) {
-  const { t } = useI18n();
-  const { save } = useIdeas();
+export function SuggestionCard({ suggestion, tags, action }: Props) {
   const colors = useColors();
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const [error, setError] = useState<ErrorCode | null>(null);
-
-  const saveIdea = async () => {
-    setStatus('saving');
-    setError(null);
-    try {
-      await save({ title: suggestion.text, notes: suggestion.why, tags: [tag] });
-      setStatus('saved');
-    } catch (caught) {
-      setError(errorCode(caught));
-      setStatus('idle');
-    }
-  };
-
   return (
     <Card>
       <Text selectable style={styles.quote}>
@@ -40,14 +24,14 @@ export function SuggestionCard({ suggestion, tag }: Props) {
         <Text style={styles.pattern}>{suggestion.pattern}. </Text>
         {suggestion.why}
       </Body>
-      {error && <ErrorText>{t(`error.${error}`)}</ErrorText>}
-      <Button
-        kind="plain"
-        label={status === 'saved' ? t('generator.saved') : t('generator.save')}
-        disabled={status === 'saved'}
-        busy={status === 'saving'}
-        onPress={saveIdea}
-      />
+      <Row>
+        <SaveButton
+          draft={{ title: suggestion.text, notes: suggestion.why, tags, status: 'idea' }}
+        />
+        {action && (
+          <Button kind="plain" label={action.label} onPress={() => action.onPress(suggestion.text)} />
+        )}
+      </Row>
     </Card>
   );
 }

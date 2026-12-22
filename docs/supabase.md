@@ -1,6 +1,6 @@
 # Conectar Supabase y Gemini
 
-No necesitas esto para probar la fase 1. Hazlo cuando quieras cuentas reales y los mismos datos en todos tus dispositivos.
+No necesitas esto para probar las fases 1 y 2. Hazlo cuando quieras cuentas reales y los mismos datos en todos tus dispositivos.
 
 ## 1. Crear el proyecto
 
@@ -14,7 +14,7 @@ npx supabase db push
 npx supabase functions deploy
 ```
 
-`db push` crea las tablas y `functions deploy` publica el backend.
+`db push` crea las tablas y `functions deploy` publica el backend. Repite esos dos comandos cada vez que una fase nueva cambie la carpeta `supabase`, y antes de abrir la versión nueva de la app.
 
 ## 2. Enviar el código por correo
 
@@ -59,9 +59,9 @@ El código está en `supabase/functions/_shared/gemini.ts`. Se ha probado con re
 | Una persona que gasta sus 10 usos todos los días del mes | 0,60 USD |
 | Cinco personas en ese mismo caso | 3 USD |
 
-Es un cálculo con 400 a 1.700 tokens de entrada y 600 a 800 de salida. El costo real se mide al activarla. Confirma los precios antes, porque cambian.
+Es un cálculo con 400 a 1.700 tokens de entrada y 600 a 800 de salida. Las funciones de la fase 2 caben en ese rango, y el límite de 10 usos se reparte entre todas. El costo real se mide al activarla. Confirma los precios antes, porque cambian.
 
-**Activarla**, solo después de probar la fase 1 y aprobar el costo:
+**Activarla**, solo después de probar las fases 1 y 2 y aprobar el costo:
 
 1. Crea la clave en [Google AI Studio](https://aistudio.google.com) y pon un límite de gasto.
 2. Guarda la clave en Supabase, nunca en el código:

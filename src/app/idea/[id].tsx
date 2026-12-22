@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { errorCode, type ErrorCode, type Idea } from '@/backend';
-import { MAX_NOTES_LENGTH, MAX_TITLE_LENGTH, parseTags } from '@/backend/ideas';
-import { Body, Button, Confirm, ErrorText, Field, Screen } from '@/components/ui';
+import { MAX_NOTES_LENGTH, MAX_TITLE_LENGTH, parseTags, STATUSES, type IdeaStatus } from '@/backend/ideas';
+import { Body, Button, Chip, Confirm, ErrorText, Field, Row, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { useIdeas } from '@/state/ideas';
 
@@ -37,6 +38,7 @@ function IdeaForm({ idea }: { idea?: Idea }) {
   const [title, setTitle] = useState(idea?.title ?? '');
   const [notes, setNotes] = useState(idea?.notes ?? '');
   const [tags, setTags] = useState(idea?.tags.join(', ') ?? '');
+  const [status, setStatus] = useState<IdeaStatus>(idea?.status ?? 'idea');
   const [isBusy, setIsBusy] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -58,7 +60,8 @@ function IdeaForm({ idea }: { idea?: Idea }) {
       setError('title_required');
       return;
     }
-    finish(() => save({ title: title.trim(), notes: notes.trim(), tags: parseTags(tags) }, idea?.id));
+    const draft = { title: title.trim(), notes: notes.trim(), tags: parseTags(tags), status };
+    finish(() => save(draft, idea?.id));
   };
 
   return (
@@ -79,6 +82,21 @@ function IdeaForm({ idea }: { idea?: Idea }) {
         value={tags}
         onChangeText={setTags}
       />
+      <View style={{ gap: 6 }}>
+        <Body small style={{ fontWeight: '600' }}>
+          {t('idea.status')}
+        </Body>
+        <Row>
+          {STATUSES.map((option) => (
+            <Chip
+              key={option}
+              label={t(`status.${option}`)}
+              selected={option === status}
+              onPress={() => setStatus(option)}
+            />
+          ))}
+        </Row>
+      </View>
       {error && <ErrorText>{t(`error.${error}`)}</ErrorText>}
       <Button label={t('idea.save')} busy={isBusy && !isConfirming} disabled={isConfirming} onPress={submit} />
       {idea && !isConfirming && (

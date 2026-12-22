@@ -1,13 +1,91 @@
 // Test answers used while the real AI is off. They cost nothing.
 // Suggestions come from general patterns; the review uses simple, visible rules.
 
-import type { AiRequest, AiResult, Language, ReviewNote, Suggestion } from './types.ts';
+import { BIG_PROMISE, GREETING, scoreHook } from './mock-score.ts';
+import { writeMockScript } from './mock-script.ts';
+import { capitalize, countWords, splitSentences } from './text.ts';
+import type { AiRequest, AiResult, Language, ReviewNote, Suggestion, SuggestionFeature } from './types.ts';
 
 const RESULTS_PER_REQUEST = 5;
 
 type Template = (topic: string) => Suggestion;
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const IDEAS: Record<Language, Template[]> = {
+  es: [
+    (t) => ({
+      text: `${capitalize(t)}: responde la pregunta que más te hacen`,
+      pattern: 'Pregunta frecuente',
+      why: 'Parte de una duda real. Si aún no te preguntan nada, usa la que tú tenías al empezar.',
+    }),
+    (t) => ({
+      text: `Un error tuyo en ${t} y cómo lo arreglaste`,
+      pattern: 'Error propio',
+      why: 'Es una historia con problema y solución. Cuenta uno que de verdad te pasó.',
+    }),
+    (t) => ({
+      text: `Explica ${t} a alguien que empieza hoy`,
+      pattern: 'Primer paso',
+      why: 'Te obliga a usar palabras sencillas y a elegir lo más importante.',
+    }),
+    (t) => ({
+      text: `${capitalize(t)}: compara dos formas de hacer lo mismo`,
+      pattern: 'Comparación',
+      why: 'La diferencia se ve en pantalla. Prueba las dos antes de opinar.',
+    }),
+    (t) => ({
+      text: `Muestra una herramienta que usas para ${t}`,
+      pattern: 'Demostración',
+      why: 'Se graba fácil con el celular. Enseña también lo que no te gusta.',
+    }),
+    (t) => ({
+      text: `${capitalize(t)}: prueba un cambio durante 7 días y muestra el resultado`,
+      pattern: 'Experimento',
+      why: 'Cada día da material para grabar. Publica el resultado aunque no salga bien.',
+    }),
+    (t) => ({
+      text: `El proceso completo, de principio a fin: ${t}`,
+      pattern: 'Detrás de cámaras',
+      why: 'Muestra pasos que casi siempre se cortan y ayuda a entender el trabajo real.',
+    }),
+  ],
+  en: [
+    (t) => ({
+      text: `${capitalize(t)}: answer the question people ask you most`,
+      pattern: 'Common question',
+      why: 'It starts from a real doubt. If nobody asks yet, use the one you had at the beginning.',
+    }),
+    (t) => ({
+      text: `A mistake you made in ${t} and how you fixed it`,
+      pattern: 'Own mistake',
+      why: 'It is a story with a problem and a solution. Tell one that really happened to you.',
+    }),
+    (t) => ({
+      text: `Explain ${t} to someone who starts today`,
+      pattern: 'First step',
+      why: 'It makes you use simple words and choose what matters most.',
+    }),
+    (t) => ({
+      text: `${capitalize(t)}: compare two ways to do the same thing`,
+      pattern: 'Comparison',
+      why: 'People can see the difference on screen. Try both before giving an opinion.',
+    }),
+    (t) => ({
+      text: `Show one tool you use for ${t}`,
+      pattern: 'Demo',
+      why: 'It is easy to record with a phone. Show what you do not like about it too.',
+    }),
+    (t) => ({
+      text: `${capitalize(t)}: try one change for 7 days and show the result`,
+      pattern: 'Experiment',
+      why: 'Every day gives you something to record. Share the result even if it does not go well.',
+    }),
+    (t) => ({
+      text: `The whole process, from start to finish: ${t}`,
+      pattern: 'Behind the scenes',
+      why: 'It shows steps that are often cut and helps people understand the real work.',
+    }),
+  ],
+};
 
 const HOOKS: Record<Language, Template[]> = {
   es: [
@@ -153,6 +231,12 @@ const TITLES: Record<Language, Template[]> = {
   ],
 };
 
+const TEMPLATES: Record<SuggestionFeature, Record<Language, Template[]>> = {
+  ideas: IDEAS,
+  hooks: HOOKS,
+  titles: TITLES,
+};
+
 function pick(templates: Template[], topic: string, random: () => number): Suggestion[] {
   const start = Math.floor(random() * templates.length);
   return Array.from({ length: RESULTS_PER_REQUEST }, (_, i) =>
@@ -160,23 +244,12 @@ function pick(templates: Template[], topic: string, random: () => number): Sugge
   );
 }
 
-const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
-
-function splitSentences(script: string): string[] {
-  return (script.match(/[^.!?…\n]+[.!?…]*/g) ?? [])
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
-}
-
 const MAX_OPENING_WORDS = 14;
 const MAX_SENTENCE_WORDS = 25;
 
-const GREETING = /^[¡\s]*(hola|buenas|bienvenid|hi\b|hey\b|hello|welcome|what'?s up)/i;
 const EXAMPLE = /\d|por ejemplo|for example|for instance|imagina|imagine/i;
 const NEXT_STEP =
   /\?|coment|gu[aá]rda|s[ií]gue|prueba|intenta|comparte|comment|save|follow|share|\btry\b/i;
-const BIG_PROMISE =
-  /garantiza|\bviral|100\s?%|sin esfuerzo|nunca falla|guarantee|effortless|never fails/i;
 
 export function reviewScript(script: string, language: Language): AiResult {
   const es = language === 'es';
@@ -277,10 +350,11 @@ export function reviewScript(script: string, language: Language): AiResult {
 }
 
 export async function generateMock(
-  { feature, language, input }: AiRequest,
+  { feature, language, input, seconds = 30 }: AiRequest,
   random: () => number = Math.random,
 ): Promise<AiResult> {
   if (feature === 'review') return reviewScript(input, language);
-  const templates = feature === 'hooks' ? HOOKS[language] : TITLES[language];
-  return { feature, suggestions: pick(templates, input, random) };
+  if (feature === 'score') return scoreHook(input, language);
+  if (feature === 'script') return writeMockScript(input, language, seconds, random);
+  return { feature, suggestions: pick(TEMPLATES[feature][language], input, random) };
 }

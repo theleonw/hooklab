@@ -4,6 +4,7 @@ import { AppState, Platform } from 'react-native';
 
 import type { AiErrorCode, AiResponse, Usage } from '@shared/types.ts';
 
+import type { IdeaStatus } from './ideas';
 import { AppError, type Backend, type Idea } from './types';
 
 type IdeaRow = {
@@ -11,17 +12,19 @@ type IdeaRow = {
   title: string;
   notes: string;
   tags: string[];
+  status: IdeaStatus;
   created_at: string;
   updated_at: string;
 };
 
-const COLUMNS = 'id, title, notes, tags, created_at, updated_at';
+const COLUMNS = 'id, title, notes, tags, status, created_at, updated_at';
 
 const toIdea = (row: IdeaRow): Idea => ({
   id: row.id,
   title: row.title,
   notes: row.notes,
   tags: row.tags,
+  status: row.status,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });

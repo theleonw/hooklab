@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from './limits.ts';
-import type { AiErrorCode, AiRequest, AiResponse, AiResult, Usage } from './types.ts';
+import { INPUT_LIMITS, SCRIPT_SECONDS } from './limits.ts';
+import type { AiErrorCode, AiFeature, AiRequest, AiResponse, AiResult, Usage } from './types.ts';
 
 export type AiOutcome =
   | { ok: true; data: AiResponse }
@@ -12,12 +12,15 @@ export type AiDependencies = {
   generate: (request: AiRequest) => Promise<AiResult>;
 };
 
+const isFeature = (value: unknown): value is AiFeature =>
+  typeof value === 'string' && Object.hasOwn(INPUT_LIMITS, value);
+
 /** Returns a clean request, or null when the data coming from the app is not valid. */
 export function parseAiRequest(body: unknown): AiRequest | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { feature, language, input } = body as Record<string, unknown>;
+  const { feature, language, input, seconds } = body as Record<string, unknown>;
 
-  if (feature !== 'hooks' && feature !== 'titles' && feature !== 'review') return null;
+  if (!isFeature(feature)) return null;
   if (language !== 'es' && language !== 'en') return null;
   if (typeof input !== 'string') return null;
 
@@ -25,7 +28,9 @@ export function parseAiRequest(body: unknown): AiRequest | null {
   const { min, max } = INPUT_LIMITS[feature];
   if (text.length < min || text.length > max) return null;
 
-  return { feature, language, input: text };
+  if (feature !== 'script') return { feature, language, input: text };
+  const length = SCRIPT_SECONDS.find((option) => option === seconds);
+  return length ? { feature, language, input: text, seconds: length } : null;
 }
 
 /**

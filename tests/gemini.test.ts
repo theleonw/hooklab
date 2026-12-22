@@ -38,6 +38,34 @@ test('reads a review', async () => {
   assert.deepEqual(result, { feature: 'review', ...review });
 });
 
+test('reads a hook score in a fixed order', async () => {
+  const point = { score: 2, why: 'a' };
+  const score = { tip: 'b', honesty: point, curiosity: point, specificity: point, clarity: point };
+  const ask = (value: unknown) =>
+    generateWithGemini({ ...request, feature: 'score' }, 'k', fakeFetch(answer(value)));
+  assert.deepEqual(await ask(score), {
+    feature: 'score',
+    criteria: ['clarity', 'specificity', 'curiosity', 'honesty'].map((name) => ({ name, ...point })),
+    tip: 'b',
+  });
+  await assert.rejects(ask({ ...score, honesty: { score: 9, why: 'a' } }));
+  await assert.rejects(ask({ ...score, clarity: undefined }));
+});
+
+test('reads a script and asks for its length', async () => {
+  const script = { hook: 'a', body: ['b', 'c'], close: 'd' };
+  let prompt = '';
+  const result = await generateWithGemini({ ...request, feature: 'script', seconds: 60 }, 'k', async (_url, init) => {
+    prompt = JSON.parse(String(init!.body)).input;
+    return Response.json(answer(script));
+  });
+  assert.deepEqual(result, { feature: 'script', ...script });
+  assert.match(prompt, /about 140 words/);
+  for (const bad of [{ ...script, body: [] }, { ...script, body: [1] }, { ...script, hook: '' }]) {
+    await assert.rejects(generateWithGemini({ ...request, feature: 'script' }, 'k', fakeFetch(answer(bad))));
+  }
+});
+
 test('rejects errors, cut answers and wrong shapes', async () => {
   const bad = [
     fakeFetch({}, 429),

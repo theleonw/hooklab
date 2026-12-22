@@ -1,8 +1,10 @@
 import type { AiErrorCode, AiRequest, AiResponse, Usage } from '@shared/types.ts';
 
+import type { IdeaStatus } from './ideas';
+
 export type User = { id: string; email: string };
 
-export type IdeaDraft = { title: string; notes: string; tags: string[] };
+export type IdeaDraft = { title: string; notes: string; tags: string[]; status: IdeaStatus };
 
 export type Idea = IdeaDraft & { id: string; createdAt: string; updatedAt: string };
 
