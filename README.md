@@ -57,6 +57,7 @@ Antes de guardar cambios ejecuta `npm run check`. Revisa el estilo, los tipos y 
 - [Probar y entender la fase 1](docs/fase-1.md)
 - [Probar y entender la fase 2](docs/fase-2.md)
 - [Conectar Supabase y Gemini](docs/supabase.md)
+- [Publicar la web y crear el APK](docs/publicar.md)
 
 ## Reglas del proyecto
 
